@@ -21,7 +21,8 @@ n | SymEngine + SymPy | SymPy only | Speedup
 
 
 
-Now that we can use SymEngine in SymPy's mechanics module, let's try a benchmark from PyDy. [PyDy](https://github.com/pydy/pydy), short for Python Dynamics, is a tool kit written in Python to enable the study of multibody dynamics. It uses SymPy for generating equations of motion of a dynamic system symbolically and then use the equations for simulating the system. For simulation, ODEs representing the system have to be numerically integrated and therefore requires multiple evaluations of the equations with numeric values.
+
+Now that we can use SymEngine in SymPy's mechanics module, let's use it on PyDy. [PyDy](https://github.com/pydy/pydy), short for Python Dynamics, is a tool kit written in Python to enable the study of multibody dynamics. It uses SymPy for generating equations of motion of a dynamic system symbolically and then use the equations for simulating the system. For simulation, ODEs representing the system have to be numerically integrated and therefore requires multiple evaluations of the equations with numeric values.
 
 That's where code generation comes in. Substituting numerical values for symbols in the expression tree and reevaluating the tree is very slow when the expressions are large. Therefore, the expression is converted to an equivalent form (it can be a compiled C function or a Python lambda function. etc.) that can be used for fast numeric evaluation. This step of conversion will be called code generation. PyDy has following [code generators](http://pydy.readthedocs.io/en/stable/codegen/codegen.html),
 
