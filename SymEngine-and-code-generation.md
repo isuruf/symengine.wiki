@@ -30,7 +30,7 @@ That's where code generation comes in. Substituting numerical values for symbols
 2. `TheanoGenerator`   - Uses [Theano](http://deeplearning.net/software/theano) to convert an expression to a compiled C function
 3. `CythonGenerator`   - Uses SymPy to output C code equivalent to an expression and uses `Cython` to compile it and use from Python
 
-These generators have different benefits. When you want to do fast prototyping, `LambdifyGenerator` is useful as code generation is fastest, but numerical evaluation is the slowest among the three. `CythonGenerator` is the fastest when it comes to numerical evaluation, but is very slow in code generation compared to `LambdifyGenerator`. This is useful for actual use, but too slow for any use in prototyping.
+These generators have different benefits. When you want to do fast prototyping, `LambdifyGenerator` is useful as code generation is fastest, but numerical evaluation is the slowest among the three. `CythonGenerator` is the fastest when it comes to numerical evaluation, but is very slow in code generation compared to `LambdifyGenerator`. This is useful for actual use, but too slow for any use in prototyping. See this [blog post](http://www.moorepants.info/blog/pydy-code-gen.html) for more details.
 
 SymEngine now supports code generation as well. One we are going to look at is `lambdify` with `llvm` backend. LLVM is a compiler infrastructure that enables writing compilers. [LLVM](http://llvm.org) is the backend used by `clang` which converts C/C++ code to an intermediate representation called `LLVM IR`. LLVM then does optimizations on it and compiles it to native code. SymEngine directly generates `LLVM IR` and then uses LLVM to compile it to native code and run it. Comparing this to `CythonGenerator`, this avoids several steps. `CythonGenerator` goes through the expression tree, generate a string of C code, then uses a compiler to compile it. This compiler would parse the C code and transform it to an intermediate representation which is `LLVM IR` if you are using `clang`. SymEngine avoids all of this redundancy and the steps after that are basically the same for both `CythonGenerator` and SymEngine's `lambdify`.
 
@@ -38,11 +38,6 @@ Therefore, we would expect a SymEngine's `lambdify` to be as fast as `CythonGene
 
 Here are some results from a benchmark of PyDy. This creates equations of motions for a `n` link pendulum of cart and use SciPy for integrating the ODEs by providing callbacks created by the code generators.
 
-![](https://cloud.githubusercontent.com/assets/5234427/20461930/785a1264-af33-11e6-90be-d7c96809d3d8.png)
-
-A closer look is given below,
-
-![](https://cloud.githubusercontent.com/assets/5234427/20461933/87b53f4a-af33-11e6-8d6d-366280cd7167.png)
-
+![](https://cloud.githubusercontent.com/assets/5234427/20510469/86053dda-b096-11e6-8ea0-100c5002baae.png)
 
 To try it out, use the latest master from `symengine` and compile with `-DINTEGER_CLASS=flint -DWITH_LLVM=yes`. You can get  flint from conda by doing, `conda install libflint`. To install `LLVM`, download the source and compile it (`llvmdev` package from conda-forge is broken and so is the debian package). Make sure to compile LLVM in Release mode. You'll also need the latest master of [symengine.py](https://github.com/symengine/symengine.py), [sympy](https://github.com/sympy/sympy) and  [PyDy PR#360](https://github.com/pydy/pydy/pull/360).
